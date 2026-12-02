@@ -8,10 +8,39 @@ Extended, Unrated, IMAX… — next to its title, so that several copies of the 
 | Web app, Jellyfin Media Player / Desktop — grid | a coloured line under the title |
 | Web app — list | a coloured label right of the title |
 | Web app — movie page | a coloured badge right of the big title, and a ✎ button for administrators |
+| Web app — home rows, search results | a coloured line under the title |
+| Web app — video player, now playing bar | a coloured label right of the title (the version being played) |
 | Other apps (Android TV, Swiftfin, Findroid, Kodi…) | the title becomes `Title · Edition` |
 | Version selector of a grouped movie (every app) | each version is named after its edition |
 
 Nothing is written to the library or to the media files: titles are changed in the API responses only.
+
+## Screenshots
+
+Library, grid view:
+
+![Grid view](docs/screenshots/en/grid.png)
+
+Library, list view:
+
+![List view](docs/screenshots/en/list.png)
+
+Movie page:
+
+![Movie page](docs/screenshots/en/details.png)
+
+Home ("Recently added") and search:
+
+![Home](docs/screenshots/en/home.png)
+
+![Search](docs/screenshots/en/search.png)
+
+Video player:
+
+![Player](docs/screenshots/en/player.png)
+
+Labels follow the language of the web app — the same screens in French are in
+[docs/screenshots/fr](docs/screenshots/fr): *Version cinéma*, *Version longue*, *Version internationale*, *Remasterisé*.
 
 ## Installation
 
