@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
@@ -90,6 +91,28 @@ public class WebInjectionStartupFilter : IStartupFilter
         return at < 0 ? html + tags : html.Insert(at, tags);
     }
 
+    // Hash of the script and stylesheet: browsers keep them for a day, so the URL must change
+    // whenever their content does, even for a local build that keeps the same version number.
+    private static readonly Lazy<string> ResourceVersion = new(() =>
+    {
+        var assembly = typeof(WebInjectionStartupFilter).Assembly;
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var name in new[] { "Web.versionist.js", "Web.versionist.css" })
+        {
+            using var stream = assembly.GetManifestResourceStream($"{typeof(Plugin).Namespace}.{name}");
+            if (stream is null)
+            {
+                continue;
+            }
+
+            using var memory = new MemoryStream();
+            stream.CopyTo(memory);
+            hash.AppendData(memory.ToArray());
+        }
+
+        return Convert.ToHexString(hash.GetHashAndReset())[..12].ToLowerInvariant();
+    });
+
     private async Task InjectAsync(HttpContext context, Func<Task> next)
     {
         var prefix = HttpMethods.IsGet(context.Request.Method) ? GetIndexPrefix(context.Request.Path.Value) : null;
@@ -132,7 +155,7 @@ public class WebInjectionStartupFilter : IStartupFilter
             html = await reader.ReadToEndAsync().ConfigureAwait(false);
         }
 
-        var version = typeof(WebInjectionStartupFilter).Assembly.GetName().Version?.ToString() ?? "1";
+        var version = ResourceVersion.Value;
         var bytes = Encoding.UTF8.GetBytes(Inject(html, prefix, version));
         context.Response.Headers.Remove(HeaderNames.ETag);
         context.Response.Headers.Remove(HeaderNames.LastModified);

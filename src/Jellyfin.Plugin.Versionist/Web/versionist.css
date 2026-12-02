@@ -131,3 +131,11 @@
 .versionist-actions .emby-button {
     margin: 0;
 }
+
+/* Video player: right of the title in the top bar. */
+.versionist-osd {
+    display: inline-block;
+    vertical-align: baseline;
+    margin-left: 0.6em;
+    font-size: 0.9em;
+}

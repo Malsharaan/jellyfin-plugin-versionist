@@ -259,6 +259,140 @@
         }).catch(function () { /* not a movie: keep buttonPending so we do not ask again */ });
     }
 
+    // ---------- player ----------
+    // The player does not show the item id in the page, so the item being played is taken from
+    // the web app's own requests: PlaybackInfo (as soon as playback is prepared) and the
+    // "playback started" report, which also carries the media source, i.e. the exact version.
+    var playing = null;          // { itemId, sourceId }
+    var playingInfo = new Map(); // itemId -> Versionist/Items/{id} result | null (not a movie)
+
+    function normId(id) {
+        return (id || '').toString().replace(/-/g, '').toLowerCase();
+    }
+
+    function setPlaying(itemId, sourceId) {
+        itemId = normId(itemId);
+        if (!/^[0-9a-f]{32}$/.test(itemId)) {
+            return;
+        }
+        sourceId = normId(sourceId) || null;
+        if (playing && playing.itemId === itemId && (!sourceId || playing.sourceId === sourceId)) {
+            return;
+        }
+        playing = { itemId: itemId, sourceId: sourceId };
+        scheduleScan();
+    }
+
+    function readBody(body) {
+        if (typeof body !== 'string') {
+            return null;
+        }
+        try {
+            return JSON.parse(body);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function inspectRequest(method, address, body) {
+        var u = (address || '').toString();
+        var m = /\/Items\/([0-9a-fA-F-]{32,36})\/PlaybackInfo/.exec(u);
+        if (m) {
+            var data = readBody(body) || {};
+            var q = /[?&]MediaSourceId=([0-9a-fA-F-]+)/i.exec(u);
+            setPlaying(m[1], data.MediaSourceId || (q && q[1]));
+            return;
+        }
+        if (/\/Sessions\/Playing\/Stopped/i.test(u)) {
+            playing = null;
+            scheduleScan();
+            return;
+        }
+        if (/\/Sessions\/Playing(\?|$)/i.test(u) && /post/i.test(method || '')) {
+            var report = readBody(body);
+            if (report && report.ItemId) {
+                setPlaying(report.ItemId, report.MediaSourceId);
+            }
+        }
+    }
+
+    (function watchRequests() {
+        if (window.fetch) {
+            var originalFetch = window.fetch;
+            window.fetch = function (input, init) {
+                try {
+                    var address = typeof input === 'string' ? input : (input && input.url);
+                    inspectRequest((init && init.method) || (input && input.method) || 'GET', address, init && init.body);
+                } catch (e) { /* never break the app */ }
+                return originalFetch.apply(this, arguments);
+            };
+        }
+        var open = XMLHttpRequest.prototype.open;
+        var send = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.open = function (method, address) {
+            this.__versionist = { method: method, address: address };
+            return open.apply(this, arguments);
+        };
+        XMLHttpRequest.prototype.send = function (body) {
+            try {
+                if (this.__versionist) {
+                    inspectRequest(this.__versionist.method, this.__versionist.address, body);
+                }
+            } catch (e) { /* never break the app */ }
+            return send.apply(this, arguments);
+        };
+    })();
+
+    function playingEdition() {
+        if (!playing) {
+            return undefined;
+        }
+        var id = playing.itemId;
+        if (!playingInfo.has(id)) {
+            playingInfo.set(id, undefined);
+            request('GET', 'Versionist/Items/' + id, { lang: lang() }).then(function (info) {
+                playingInfo.set(id, info);
+                scheduleScan();
+            }).catch(function () {
+                playingInfo.set(id, null);
+            });
+            return undefined;
+        }
+        var info = playingInfo.get(id);
+        if (!info) {
+            return info === null ? null : undefined;
+        }
+        var source = playing.sourceId && (info.Sources || []).filter(function (s) { return normId(s.Id) === playing.sourceId; })[0];
+        return (source ? source.Edition : info.Edition) || null;
+    }
+
+    function processPlayer() {
+        // Nothing tracked as playing: remove stale labels; still loading: wait.
+        var edition = playing ? playingEdition() : null;
+        if (edition === undefined) {
+            return;
+        }
+        var key = playing ? playing.itemId + (playing.sourceId ? '-' + playing.sourceId : '') : 'none';
+
+        // Video player: title shown in the top bar of the on-screen display.
+        document.querySelectorAll('.videoOsd-appBar').forEach(function (bar) {
+            var title = bar.querySelector('.MuiTypography-root');
+            if (title && title.textContent.trim()) {
+                render(title, key, edition, function (e) {
+                    title.appendChild(makeLabel(e, 'span', 'versionist-label versionist-osd'));
+                });
+            }
+        });
+
+        // "Now playing" bar at the bottom of the other pages.
+        document.querySelectorAll('.nowPlayingBar:not(.hide) .nowPlayingBarText').forEach(function (text) {
+            var line = text.firstElementChild || text;
+            render(line, key, edition, function (e) {
+                line.appendChild(makeLabel(e, 'span', 'versionist-label versionist-inline'));
+            });
+        });
+    }
+
     function scan() {
         scanTimer = null;
         if (!api()) {
@@ -268,10 +402,12 @@
         if (currentLang !== lang()) {
             currentLang = lang();
             cache.clear();
+            playingInfo.clear();
         }
         document.querySelectorAll('.card[data-id]').forEach(processCard);
         document.querySelectorAll('.listItem[data-id]').forEach(processListItem);
         processDetail();
+        processPlayer();
     }
 
     function scheduleScan() {
@@ -282,6 +418,7 @@
 
     function invalidate(id) {
         cache.delete(id);
+        playingInfo.delete(normId(id));
         document.querySelectorAll('[data-versionist^="' + id + '|"]').forEach(function (el) {
             el.removeAttribute('data-versionist');
             var label = el.querySelector('.versionist-label');
