@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.0.1.0",
+        "changelog": "Editions are now also shown in the video player (next to the title) and in the now playing bar; for a movie grouped from several files, the edition of the version being played is shown. The web script is now refreshed by browsers as soon as it changes.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/Malsharaan/jellyfin-plugin-versionist/releases/download/v1.0.1.0/versionist_1.0.1.0.zip",
+        "checksum": "68376d18c657755be5c20d6b4b00f095",
+        "timestamp": "2026-12-02T13:42:42Z"
+      },
+      {
         "version": "1.0.0.0",
         "changelog": "Initial release: shows the edition of each movie (Theatrical Cut, Director's Cut, Extended, Unrated...) next to its title. Coloured label in the web app and Jellyfin Media Player / Desktop (grid, list, movie page), title suffix in the other apps, edition names in the version selector of grouped movies. Detection from file names ({edition-...} tags and multilingual keywords), manual choice by administrators from the movie page. Labels in 7 languages (EN, FR, DE, ES, IT, PT, NL), extensible; configurable colours.",
         "targetAbi": "12.4.0.0",
