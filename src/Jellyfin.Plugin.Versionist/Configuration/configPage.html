@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Versionist</title>
+</head>
+<body>
+    <div id="VersionistConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
+        <style>
+            #VersionistConfigPage .vs-table { width: 100%; border-collapse: collapse; margin: 0.5em 0 1em; }
+            #VersionistConfigPage .vs-table th { text-align: left; font-weight: 500; opacity: 0.75; padding: 0.4em; font-size: 0.9em; }
+            #VersionistConfigPage .vs-table td { padding: 0.3em 0.4em; border-top: 1px solid rgba(255,255,255,0.08); vertical-align: middle; }
+            #VersionistConfigPage .vs-table input[type=text] { width: 100%; box-sizing: border-box; font: inherit; color: inherit; background: #2c2c2c; border: 1px solid #444; border-radius: 0.2em; padding: 0.35em 0.5em; }
+            #VersionistConfigPage .vs-table input[type=color] { width: 2.6em; height: 1.8em; border: none; padding: 0; background: none; }
+            #VersionistConfigPage .vs-preview { display: inline-block; padding: 0.4em 0.8em; background: #101010; border-radius: 0.3em; font-weight: 600; white-space: nowrap; min-width: 8em; }
+            #VersionistConfigPage .vs-key { font-family: monospace; opacity: 0.8; }
+            #VersionistConfigPage .vs-toolbar { display: flex; flex-wrap: wrap; gap: 0.6em; align-items: center; margin: 0.6em 0; }
+            #VersionistConfigPage .vs-toolbar .emby-button { margin: 0; }
+            #VersionistConfigPage .vs-chip { display: inline-flex; align-items: center; gap: 0.3em; background: #2c2c2c; border-radius: 1em; padding: 0.2em 0.7em; margin: 0.15em; }
+            #VersionistConfigPage .vs-chip button { background: none; border: none; color: inherit; cursor: pointer; padding: 0; font-size: 1.1em; line-height: 1; }
+            #VersionistConfigPage .vs-small { width: 8em !important; }
+        </style>
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="VersionistConfigForm">
+                    <div class="verticalSection">
+                        <div class="sectionTitleContainer flex align-items-center">
+                            <h2 class="sectionTitle">Versionist</h2>
+                        </div>
+                        <p data-i18n="intro"></p>
+                    </div>
+
+                    <h3 class="sectionTitle" data-i18n="editionsTitle"></h3>
+                    <div class="vs-toolbar">
+                        <label for="vsLanguage" data-i18n="languageShown"></label>
+                        <select is="emby-select" id="vsLanguage" class="emby-select-withcolor emby-select" style="width:auto"></select>
+                    </div>
+                    <table class="vs-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="colEnabled"></th>
+                                <th data-i18n="colKey"></th>
+                                <th data-i18n="colLabel"></th>
+                                <th data-i18n="colColor"></th>
+                                <th data-i18n="colPreview"></th>
+                                <th data-i18n="colKeywords"></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="vsTypes"></tbody>
+                    </table>
+                    <div class="vs-toolbar">
+                        <input type="text" id="vsNewKey" class="emby-input" style="width:12em" data-i18n-placeholder="newKeyPlaceholder" />
+                        <button is="emby-button" type="button" id="vsAddType" class="raised emby-button"><span data-i18n="addType"></span></button>
+                        <button is="emby-button" type="button" id="vsResetTypes" class="raised emby-button"><span data-i18n="resetTypes"></span></button>
+                    </div>
+                    <div class="fieldDescription" data-i18n="keywordsHelp"></div>
+
+                    <div class="inputContainer" style="margin-top:1.5em">
+                        <label class="inputLabel inputLabelUnfocused" for="vsCustomColor" data-i18n="customColor"></label>
+                        <input type="color" id="vsCustomColor" />
+                        <div class="fieldDescription" data-i18n="customColorHelp"></div>
+                    </div>
+
+                    <h3 class="sectionTitle" data-i18n="languagesTitle"></h3>
+                    <div id="vsLanguages"></div>
+                    <div class="vs-toolbar">
+                        <input type="text" id="vsNewLanguage" class="emby-input vs-small" maxlength="10" placeholder="pl, ru, pt-BR…" />
+                        <button is="emby-button" type="button" id="vsAddLanguage" class="raised emby-button"><span data-i18n="addLanguage"></span></button>
+                        <button is="emby-button" type="button" id="vsExport" class="raised emby-button"><span data-i18n="export"></span></button>
+                        <button is="emby-button" type="button" id="vsImport" class="raised emby-button"><span data-i18n="import"></span></button>
+                        <input type="file" id="vsImportFile" accept=".json,application/json" style="display:none" />
+                    </div>
+                    <div class="fieldDescription" data-i18n="languagesHelp"></div>
+
+                    <div class="inputContainer" style="margin-top:1.5em">
+                        <label class="inputLabel inputLabelUnfocused" for="vsDefaultLanguage" data-i18n="defaultLanguage"></label>
+                        <input is="emby-input" type="text" id="vsDefaultLanguage" maxlength="10" />
+                        <div class="fieldDescription" data-i18n="defaultLanguageHelp"></div>
+                    </div>
+
+                    <h3 class="sectionTitle" data-i18n="appsTitle"></h3>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="vsEnableTitleSuffix" type="checkbox" is="emby-checkbox" />
+                            <span data-i18n="enableSuffix"></span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="enableSuffixHelp"></div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="vsSeparator" data-i18n="separator"></label>
+                        <input is="emby-input" type="text" id="vsSeparator" maxlength="10" />
+                        <div class="fieldDescription" data-i18n="separatorHelp"></div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="vsRichClients" data-i18n="richClients"></label>
+                        <textarea is="emby-textarea" id="vsRichClients" rows="3" class="emby-textarea" style="width:100%;font:inherit;color:inherit;background:#2c2c2c;border:1px solid #444;padding:0.5em"></textarea>
+                        <div class="fieldDescription" data-i18n="richClientsHelp"></div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="vsRenameSources" type="checkbox" is="emby-checkbox" />
+                            <span data-i18n="renameSources"></span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="renameSourcesHelp"></div>
+                    </div>
+
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span data-i18n="save"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            (function () {
+                var pluginId = '6b007dd7-12af-4341-9c2f-74f2d2e1c4f7';
+                var page = document.querySelector('#VersionistConfigPage');
+
+                var STRINGS = {
+                    en: {
+                        intro: 'Shows the edition of each movie (Theatrical Cut, Director\'s Cut, Extended…) next to its title: in colour in the web app and Jellyfin Media Player / Desktop, and as a title suffix in the other apps. Editions are detected from file names; administrators can change them with the ✎ button of the movie page.',
+                        editionsTitle: 'Editions', languageShown: 'Labels in:', colEnabled: 'On', colKey: 'Key', colLabel: 'Label', colColor: 'Colour', colPreview: 'Preview', colKeywords: 'Detection keywords (comma-separated)',
+                        newKeyPlaceholder: 'new-type-key', addType: 'Add a type', resetTypes: 'Restore defaults',
+                        keywordsHelp: 'Keywords are searched in the file name after the year, ignoring case, accents and punctuation. The earliest keyword in the name wins. A Plex/Radarr tag {edition-…} always takes precedence.',
+                        customColor: 'Colour of free-text editions', customColorHelp: 'Used for {edition-…} tags that match no type and for texts typed by an administrator.',
+                        languagesTitle: 'Languages', addLanguage: 'Add a language', export: 'Export translations', import: 'Import translations',
+                        languagesHelp: 'Built-in languages cannot be removed. After adding a language, choose it above and type the label of each edition. Missing labels fall back to English.',
+                        defaultLanguage: 'Language for apps that do not send one', defaultLanguageHelp: 'Empty: the server display language.',
+                        appsTitle: 'Other apps', enableSuffix: 'Add the edition to movie titles in the other apps', enableSuffixHelp: 'Android TV, Swiftfin, Findroid, Kodi… cannot show coloured labels: they receive "Title · Edition" instead. The library itself is not modified.',
+                        separator: 'Separator', separatorHelp: 'Text between the title and the edition, e.g. " · ", " - " or " | ".',
+                        richClients: 'Apps that show the coloured label (one per line)', richClientsHelp: 'Name declared by the app (see Dashboard › Devices). These apps never receive the suffix.',
+                        renameSources: 'Name the versions of a grouped movie after their edition', renameSourcesHelp: 'When several files are grouped into one movie, the version selector shows "Extended Cut" instead of the file name (only when every version has a different edition).',
+                        save: 'Save', remove: 'Remove', confirmReset: 'Restore the default editions, colours and translations? Your custom types will be removed.', badKey: 'The key must use letters, digits or "-" and not already exist.', badLanguage: 'Invalid or existing language code.', importError: 'This file is not a Versionist export.'
+                    },
+                    fr: {
+                        intro: 'Affiche la version de chaque film (Version cinéma, Director\'s Cut, Version longue…) à côté de son titre : en couleur dans l\'application web et Jellyfin Media Player / Desktop, et en suffixe du titre dans les autres applications. Les versions sont détectées depuis les noms de fichiers ; les administrateurs peuvent les modifier avec le bouton ✎ de la fiche du film.',
+                        editionsTitle: 'Versions', languageShown: 'Libellés en :', colEnabled: 'Actif', colKey: 'Clé', colLabel: 'Libellé', colColor: 'Couleur', colPreview: 'Aperçu', colKeywords: 'Mots-clés de détection (séparés par des virgules)',
+                        newKeyPlaceholder: 'cle-du-type', addType: 'Ajouter un type', resetTypes: 'Rétablir les valeurs par défaut',
+                        keywordsHelp: 'Les mots-clés sont cherchés dans le nom du fichier après l\'année, sans tenir compte de la casse, des accents ni de la ponctuation. Le premier mot-clé trouvé dans le nom l\'emporte. Une balise Plex/Radarr {edition-…} est toujours prioritaire.',
+                        customColor: 'Couleur des versions en texte libre', customColorHelp: 'Utilisée pour les balises {edition-…} qui ne correspondent à aucun type et pour les textes saisis par un administrateur.',
+                        languagesTitle: 'Langues', addLanguage: 'Ajouter une langue', export: 'Exporter les traductions', import: 'Importer des traductions',
+                        languagesHelp: 'Les langues intégrées ne peuvent pas être supprimées. Après avoir ajouté une langue, choisissez-la ci-dessus et saisissez le libellé de chaque version. Les libellés manquants sont affichés en anglais.',
+                        defaultLanguage: 'Langue des applications qui n\'en indiquent pas', defaultLanguageHelp: 'Vide : langue d\'affichage du serveur.',
+                        appsTitle: 'Autres applications', enableSuffix: 'Ajouter la version au titre des films dans les autres applications', enableSuffixHelp: 'Android TV, Swiftfin, Findroid, Kodi… ne peuvent pas afficher de libellé coloré : ils reçoivent « Titre · Version ». La bibliothèque n\'est pas modifiée.',
+                        separator: 'Séparateur', separatorHelp: 'Texte entre le titre et la version, par ex. « · », « - » ou « | ».',
+                        richClients: 'Applications qui affichent le libellé coloré (une par ligne)', richClientsHelp: 'Nom déclaré par l\'application (voir Tableau de bord › Appareils). Ces applications ne reçoivent jamais le suffixe.',
+                        renameSources: 'Nommer les versions d\'un film regroupé d\'après leur édition', renameSourcesHelp: 'Quand plusieurs fichiers sont regroupés en un seul film, le sélecteur de version affiche « Version longue » au lieu du nom du fichier (seulement si chaque version a une édition différente).',
+                        save: 'Enregistrer', remove: 'Supprimer', confirmReset: 'Rétablir les versions, couleurs et traductions par défaut ? Vos types personnalisés seront supprimés.', badKey: 'La clé doit contenir des lettres, chiffres ou « - » et ne pas exister déjà.', badLanguage: 'Code de langue invalide ou déjà présent.', importError: 'Ce fichier n\'est pas un export Versionist.'
+                    }
+                };
+
+                function t(key) {
+                    var l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().split('-')[0];
+                    return (STRINGS[l] && STRINGS[l][key]) || STRINGS.en[key] || key;
+                }
+
+                var state = { types: [], languages: [], builtInKeys: [], builtInLanguages: [], defaults: [], language: 'en' };
+
+                function norm(code) { return (code || '').trim().replace('_', '-').toLowerCase(); }
+
+                function getLabel(type, lang) {
+                    var label = (type.Labels || []).filter(function (l) { return norm(l.Language) === lang; })[0];
+                    return label ? label.Text : '';
+                }
+
+                function setLabel(type, lang, text) {
+                    type.Labels = (type.Labels || []).filter(function (l) { return norm(l.Language) !== lang; });
+                    if (text.trim()) {
+                        type.Labels.push({ Language: lang, Text: text.trim() });
+                    }
+                }
+
+                function fallbackLabel(type) {
+                    return getLabel(type, state.language) || getLabel(type, state.language.split('-')[0]) || getLabel(type, 'en') || type.Key;
+                }
+
+                function translatePage() {
+                    page.querySelectorAll('[data-i18n]').forEach(function (e) { e.textContent = t(e.getAttribute('data-i18n')); });
+                    page.querySelectorAll('[data-i18n-placeholder]').forEach(function (e) { e.placeholder = t(e.getAttribute('data-i18n-placeholder')); });
+                }
+
+                function renderLanguages() {
+                    var select = page.querySelector('#vsLanguage');
+                    select.innerHTML = '';
+                    state.languages.forEach(function (lang) {
+                        var o = document.createElement('option');
+                        o.value = lang;
+                        o.textContent = lang;
+                        select.appendChild(o);
+                    });
+                    if (state.languages.indexOf(state.language) < 0) {
+                        state.language = state.languages[0] || 'en';
+                    }
+                    select.value = state.language;
+
+                    var chips = page.querySelector('#vsLanguages');
+                    chips.innerHTML = '';
+                    state.languages.forEach(function (lang) {
+                        var chip = document.createElement('span');
+                        chip.className = 'vs-chip';
+                        chip.textContent = lang;
+                        if (state.builtInLanguages.indexOf(lang) < 0) {
+                            var remove = document.createElement('button');
+                            remove.type = 'button';
+                            remove.title = t('remove');
+                            remove.textContent = '×';
+                            remove.addEventListener('click', function () {
+                                state.languages = state.languages.filter(function (x) { return x !== lang; });
+                                state.types.forEach(function (type) { setLabel(type, lang, ''); });
+                                renderLanguages();
+                                renderTypes();
+                            });
+                            chip.appendChild(remove);
+                        }
+                        chips.appendChild(chip);
+                    });
+                }
+
+                function renderTypes() {
+                    var body = page.querySelector('#vsTypes');
+                    body.innerHTML = '';
+                    state.types.forEach(function (type, index) {
+                        var tr = document.createElement('tr');
+
+                        var tdOn = document.createElement('td');
+                        var on = document.createElement('input');
+                        on.type = 'checkbox';
+                        on.checked = type.Enabled !== false;
+                        on.addEventListener('change', function () { type.Enabled = on.checked; });
+                        tdOn.appendChild(on);
+
+                        var tdKey = document.createElement('td');
+                        tdKey.className = 'vs-key';
+                        tdKey.textContent = type.Key;
+
+                        var preview = document.createElement('span');
+                        preview.className = 'vs-preview';
+
+                        var tdLabel = document.createElement('td');
+                        var label = document.createElement('input');
+                        label.type = 'text';
+                        label.value = getLabel(type, state.language);
+                        label.placeholder = getLabel(type, 'en') || type.Key;
+                        label.addEventListener('input', function () {
+                            setLabel(type, state.language, label.value);
+                            preview.textContent = fallbackLabel(type);
+                        });
+                        tdLabel.appendChild(label);
+
+                        var tdColor = document.createElement('td');
+                        var color = document.createElement('input');
+                        color.type = 'color';
+                        color.value = /^#[0-9a-f]{6}$/i.test(type.Color) ? type.Color : '#eeeeee';
+                        color.addEventListener('input', function () {
+                            type.Color = color.value;
+                            preview.style.color = color.value;
+                        });
+                        tdColor.appendChild(color);
+
+                        var tdPreview = document.createElement('td');
+                        preview.textContent = fallbackLabel(type);
+                        preview.style.color = color.value;
+                        tdPreview.appendChild(preview);
+
+                        var tdKeywords = document.createElement('td');
+                        var keywords = document.createElement('input');
+                        keywords.type = 'text';
+                        keywords.value = (type.Keywords || []).join(', ');
+                        keywords.addEventListener('input', function () {
+                            type.Keywords = keywords.value.split(',').map(function (k) { return k.trim(); }).filter(Boolean);
+                        });
+                        tdKeywords.appendChild(keywords);
+
+                        var tdActions = document.createElement('td');
+                        if (state.builtInKeys.indexOf(type.Key) < 0) {
+                            var remove = document.createElement('button');
+                            remove.type = 'button';
+                            remove.setAttribute('is', 'paper-icon-button-light');
+                            remove.className = 'paper-icon-button-light';
+                            remove.title = t('remove');
+                            remove.innerHTML = '<span class="material-icons delete" aria-hidden="true"></span>';
+                            remove.addEventListener('click', function () {
+                                state.types.splice(index, 1);
+                                renderTypes();
+                            });
+                            tdActions.appendChild(remove);
+                        }
+
+                        [tdOn, tdKey, tdLabel, tdColor, tdPreview, tdKeywords, tdActions].forEach(function (td) { tr.appendChild(td); });
+                        body.appendChild(tr);
+                    });
+                }
+
+                function load() {
+                    Dashboard.showLoadingMsg();
+                    translatePage();
+                    Promise.all([
+                        ApiClient.getPluginConfiguration(pluginId),
+                        ApiClient.getJSON(ApiClient.getUrl('Versionist/Catalog'))
+                    ]).then(function (results) {
+                        var config = results[0];
+                        var catalog = results[1];
+                        state.types = JSON.parse(JSON.stringify(catalog.Types));
+                        state.languages = catalog.Languages.slice();
+                        state.builtInKeys = catalog.BuiltInKeys.slice();
+                        state.builtInLanguages = catalog.BuiltInLanguages.slice();
+                        state.defaults = catalog.Defaults;
+                        var uiLang = norm(document.documentElement.getAttribute('lang')).split('-')[0];
+                        state.language = state.languages.indexOf(uiLang) >= 0 ? uiLang : 'en';
+
+                        page.querySelector('#vsCustomColor').value = /^#[0-9a-f]{6}$/i.test(config.CustomColor) ? config.CustomColor : '#e0e0e0';
+                        page.querySelector('#vsDefaultLanguage').value = config.DefaultLanguage || '';
+                        page.querySelector('#vsEnableTitleSuffix').checked = config.EnableTitleSuffix !== false;
+                        page.querySelector('#vsSeparator').value = config.SuffixSeparator == null ? ' · ' : config.SuffixSeparator;
+                        page.querySelector('#vsRichClients').value = (config.RichClients || []).join('\n');
+                        page.querySelector('#vsRenameSources').checked = config.RenameMediaSources !== false;
+
+                        renderLanguages();
+                        renderTypes();
+                        Dashboard.hideLoadingMsg();
+                    }).catch(function () {
+                        Dashboard.hideLoadingMsg();
+                    });
+                }
+
+                // Built-in labels identical to the defaults are not stored, so that improved
+                // translations shipped by later versions still apply.
+                function typesToSave() {
+                    return state.types.map(function (type) {
+                        var builtIn = state.defaults.filter(function (d) { return d.Key === type.Key; })[0];
+                        var labels = (type.Labels || []).filter(function (l) {
+                            return !builtIn || getLabel(builtIn, norm(l.Language)) !== l.Text;
+                        });
+                        return { Key: type.Key, Color: type.Color, Enabled: type.Enabled !== false, Keywords: type.Keywords || [], Labels: labels };
+                    });
+                }
+
+                page.addEventListener('pageshow', load);
+
+                page.querySelector('#vsLanguage').addEventListener('change', function (e) {
+                    state.language = e.target.value;
+                    renderTypes();
+                });
+
+                page.querySelector('#vsAddType').addEventListener('click', function () {
+                    var input = page.querySelector('#vsNewKey');
+                    var key = input.value.trim().toLowerCase();
+                    var exists = state.types.some(function (x) { return x.Key === key; });
+                    if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(key) || exists || key === 'custom' || key === 'none') {
+                        Dashboard.alert(t('badKey'));
+                        return;
+                    }
+                    state.types.push({ Key: key, Color: '#eeeeee', Enabled: true, Keywords: [], Labels: [] });
+                    input.value = '';
+                    renderTypes();
+                });
+
+                page.querySelector('#vsResetTypes').addEventListener('click', function () {
+                    if (!window.confirm(t('confirmReset'))) {
+                        return;
+                    }
+                    state.types = JSON.parse(JSON.stringify(state.defaults));
+                    state.languages = state.builtInLanguages.slice();
+                    page.querySelector('#vsCustomColor').value = '#e0e0e0';
+                    renderLanguages();
+                    renderTypes();
+                });
+
+                page.querySelector('#vsAddLanguage').addEventListener('click', function () {
+                    var input = page.querySelector('#vsNewLanguage');
+                    var code = norm(input.value);
+                    if (!/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(code) || state.languages.indexOf(code) >= 0) {
+                        Dashboard.alert(t('badLanguage'));
+                        return;
+                    }
+                    state.languages.push(code);
+                    state.language = code;
+                    input.value = '';
+                    renderLanguages();
+                    renderTypes();
+                });
+
+                page.querySelector('#vsExport').addEventListener('click', function () {
+                    var data = {
+                        versionist: 1,
+                        languages: state.languages,
+                        types: state.types.map(function (x) { return { Key: x.Key, Color: x.Color, Keywords: x.Keywords, Labels: x.Labels }; })
+                    };
+                    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    var a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'versionist-translations.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+                });
+
+                page.querySelector('#vsImport').addEventListener('click', function () {
+                    page.querySelector('#vsImportFile').click();
+                });
+
+                // Import merges: new languages and labels are added, existing types updated, others kept.
+                page.querySelector('#vsImportFile').addEventListener('change', function (e) {
+                    var file = e.target.files[0];
+                    e.target.value = '';
+                    if (!file) {
+                        return;
+                    }
+                    file.text().then(function (text) {
+                        var data = JSON.parse(text);
+                        if (!data || data.versionist !== 1 || !Array.isArray(data.types)) {
+                            throw new Error('format');
+                        }
+                        (data.languages || []).forEach(function (lang) {
+                            lang = norm(lang);
+                            if (/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(lang) && state.languages.indexOf(lang) < 0) {
+                                state.languages.push(lang);
+                            }
+                        });
+                        data.types.forEach(function (imported) {
+                            var key = String(imported.Key || '').toLowerCase();
+                            if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(key) || key === 'custom' || key === 'none') {
+                                return;
+                            }
+                            var type = state.types.filter(function (x) { return x.Key === key; })[0];
+                            if (!type) {
+                                type = { Key: key, Color: '#eeeeee', Enabled: true, Keywords: [], Labels: [] };
+                                state.types.push(type);
+                            }
+                            if (/^#[0-9a-f]{6}$/i.test(imported.Color || '')) {
+                                type.Color = imported.Color;
+                            }
+                            if (Array.isArray(imported.Keywords)) {
+                                type.Keywords = imported.Keywords.map(String).filter(Boolean);
+                            }
+                            (imported.Labels || []).forEach(function (l) {
+                                if (l && l.Language && l.Text) {
+                                    setLabel(type, norm(l.Language), String(l.Text).slice(0, 60));
+                                }
+                            });
+                        });
+                        renderLanguages();
+                        renderTypes();
+                    }).catch(function () {
+                        Dashboard.alert(t('importError'));
+                    });
+                });
+
+                page.querySelector('#VersionistConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        config.EditionTypes = typesToSave();
+                        config.ExtraLanguages = state.languages.filter(function (l) { return state.builtInLanguages.indexOf(l) < 0; });
+                        config.CustomColor = page.querySelector('#vsCustomColor').value;
+                        config.DefaultLanguage = norm(page.querySelector('#vsDefaultLanguage').value);
+                        config.EnableTitleSuffix = page.querySelector('#vsEnableTitleSuffix').checked;
+                        config.SuffixSeparator = page.querySelector('#vsSeparator').value || ' · ';
+                        config.RichClients = page.querySelector('#vsRichClients').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+                        config.RenameMediaSources = page.querySelector('#vsRenameSources').checked;
+                        return ApiClient.updatePluginConfiguration(pluginId, config);
+                    }).then(function (result) {
+                        Dashboard.processPluginConfigurationUpdateResult(result);
+                    }).catch(function () {
+                        Dashboard.hideLoadingMsg();
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

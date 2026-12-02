@@ -1,0 +1,18 @@
+---
+name: "Versionist"
+guid: "6b007dd7-12af-4341-9c2f-74f2d2e1c4f7"
+version: "1.0.0.0"
+targetAbi: "12.4.0.0"
+framework: "net10.0"
+overview: "Movie editions next to their titles"
+description: >
+  Shows the edition of each movie (Theatrical Cut, Director's Cut, Extended, Unrated...)
+  next to its title: in colour in the web app and Jellyfin Media Player / Desktop, and as a
+  title suffix in the other apps. Editions are detected from file names and can be set by
+  the administrator on the movie's page. Labels are translated and colours configurable.
+category: "General"
+owner: "Malsharaan"
+artifacts:
+  - "Jellyfin.Plugin.Versionist.dll"
+changelog: >
+  Initial release.
