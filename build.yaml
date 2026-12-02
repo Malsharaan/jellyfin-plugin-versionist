@@ -1,7 +1,7 @@
 ---
 name: "Versionist"
 guid: "6b007dd7-12af-4341-9c2f-74f2d2e1c4f7"
-version: "1.0.2.0"
+version: "1.0.3.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Movie editions next to their titles"
@@ -15,5 +15,7 @@ owner: "Malsharaan"
 artifacts:
   - "Jellyfin.Plugin.Versionist.dll"
 changelog: >
-  Fix: in the list view and in the video player, the edition label sat a few pixels above
-  the title; it is now aligned on the title's baseline.
+  Fix: the Jellyfin Android and Jellyfin iOS apps, which show the server's web app, displayed the
+  edition twice (coloured label and title suffix). They are now in the default list of apps that
+  show the coloured label. Existing installations: add "Jellyfin Android" and "Jellyfin iOS" to
+  that list in the plugin settings.
