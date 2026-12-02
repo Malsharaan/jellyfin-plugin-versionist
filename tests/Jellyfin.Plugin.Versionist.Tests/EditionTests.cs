@@ -257,7 +257,16 @@ public class ApiHelperTests
         var rich = new PluginConfiguration().RichClients;
         Assert.True(TitleSuffixFilter.IsRichClient("jellyfin web", rich));
         Assert.True(TitleSuffixFilter.IsRichClient("Jellyfin Media Player", rich));
+
+        // Phone apps that wrap the web app: they show the coloured label, so no suffix.
+        Assert.True(TitleSuffixFilter.IsRichClient("Jellyfin Android", rich));
+        Assert.True(TitleSuffixFilter.IsRichClient("Jellyfin iOS", rich));
+
+        // Native apps: suffix.
         Assert.False(TitleSuffixFilter.IsRichClient("Android TV", rich));
+        Assert.False(TitleSuffixFilter.IsRichClient("Jellyfin Android TV", rich));
+        Assert.False(TitleSuffixFilter.IsRichClient("Kodi", rich));
+        Assert.False(TitleSuffixFilter.IsRichClient("Wholphin", rich));
         Assert.False(TitleSuffixFilter.IsRichClient(null, rich));
     }
 

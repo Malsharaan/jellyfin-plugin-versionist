@@ -44,9 +44,10 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>
     /// Gets or sets the app names (as sent in the "Client" authorization field) that show the
-    /// coloured label themselves and must not receive the title suffix.
+    /// coloured label themselves and must not receive the title suffix. Jellyfin Android and
+    /// Jellyfin iOS show the server's web app, so they run the label script too.
     /// </summary>
-    public string[] RichClients { get; set; } = { "Jellyfin Web", "Jellyfin Media Player", "Jellyfin Desktop" };
+    public string[] RichClients { get; set; } = { "Jellyfin Web", "Jellyfin Media Player", "Jellyfin Desktop", "Jellyfin Android", "Jellyfin iOS" };
 
     /// <summary>
     /// Gets or sets the language used for apps that do not send one (empty = server display language).

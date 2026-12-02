@@ -73,7 +73,8 @@ Alternate, Special Edition, Anniversary, Remastered, IMAX. Each has multilingual
   Add any language code (`pl`, `ru`, `pt-BR`…) and type the labels; export / import translations as JSON.
   Missing labels fall back to the base language (`pt-BR` → `pt`), then to English.
 - **Other apps** — title suffix on/off, separator, list of apps that show coloured labels themselves
-  (matched against the `Client` name the app declares), renaming of grouped versions,
+  (matched against the `Client` name the app declares; default: Jellyfin Web, Jellyfin Media Player,
+  Jellyfin Desktop, and Jellyfin Android / Jellyfin iOS, which show the server's web app), renaming of grouped versions,
   language for apps that send no `Accept-Language` (default: server display language).
 
 The web app uses the language of its own interface.
